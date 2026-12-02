@@ -1,3 +1,15 @@
+## Requisitos del sistema
+
+Para instalar y ejecutar ViaSOS se necesitan los siguientes componentes:
+
+- **Python:** entorno necesario para ejecutar la aplicación.
+- **Django 5.2.8:** framework utilizado para el desarrollo del sistema.
+- **qrcode 8.2:** biblioteca utilizada para la generación de códigos QR.
+- **Visual Studio Code:** editor recomendado para abrir y administrar el proyecto.
+- **Navegador web:** necesario para acceder a la aplicación local.
+
+Las dependencias de Python se encuentran especificadas en el archivo `requirements.txt`.
+
 
 ## Instalación en Windows
 1. Descomprima el ZIP.
