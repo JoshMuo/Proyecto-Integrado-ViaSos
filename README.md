@@ -92,3 +92,21 @@ Proyecto-Integrado-Viasos/
 
 - **URL oficial:** https://viasos.proyectosjm.cl/
 - **Estado:** Desplegado y operativo.
+
+## Instalación e inicio mediante archivos BAT
+
+ViaSOS incluye dos archivos para facilitar la preparación y ejecución del sistema en Windows:
+
+- **INSTALAR_VIASOS.bat:** crea el entorno virtual, instala las dependencias, aplica las migraciones y prepara las cuentas de demostración.
+- **INICIAR_VIASOS.bat:** verifica la base de datos, comprueba las cuentas de demostración, abre el navegador e inicia el servidor de ViaSOS.
+
+**Orden de ejecución:**
+
+1. Ejecutar `INSTALAR_VIASOS.bat` y esperar a que finalice la instalación.
+2. Ejecutar `INICIAR_VIASOS.bat` para iniciar la plataforma.
+3. Acceder desde el navegador a `http://127.0.0.1:8000/`.
+
+Para detener el servidor, presionar `CTRL + C` en la ventana de ejecución.
+
+**Requisito:** tener Python 3.11 o superior instalado y disponible en el PATH de Windows.
+
