@@ -62,6 +62,7 @@ ViaSOS prioriza la protección de datos:
 git clone https://github.com/JoshMuo/Proyecto-Integrado-Viasos.git
 python -m venv .venv
 .venv\Scripts\activate
+python -m pip install -r requirements.txt
 python manage.py runserver
 
 ## Estructura del proyecto
