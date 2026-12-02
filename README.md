@@ -104,3 +104,7 @@ Proyecto-Integrado-Viasos/
 
 - **URL oficial:** https://viasos.proyectosjm.cl/
 - **Estado:** Desplegado y operativo.
+
+## Soporte y mantenimiento
+
+Para reportar errores, problemas de acceso o sugerir mejoras en ViaSOS, se debe informar al equipo de desarrollo mediante los canales de comunicación establecidos para el proyecto.
