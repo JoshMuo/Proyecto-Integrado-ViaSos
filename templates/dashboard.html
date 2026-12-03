@@ -1,0 +1,105 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Mi panel | ViaSOS{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+<aside class="sidebar">
+  <a class="sidebar-brand" href="/panel/"><span class="brand-mark">♡</span>ViaSOS</a>
+  <a class="side-link active" href="/panel/"><span>⌂</span>Inicio</a>
+  <a class="side-link" href="#mi-informacion"><span>♙</span>Mi información</a>
+  <a class="side-link" href="#contactos"><span>♧</span>Contactos de emergencia</a>
+  <a class="side-link" href="#mis-qrs"><span>▦</span>Mis códigos QR</a>
+  <a class="side-link" href="#privacidad"><span>⬡</span>Privacidad</a>
+  <a class="side-link" href="#configuracion"><span>⚙</span>Configuración de cuenta</a>
+  <form method="post" action="{% url 'cerrar_sesion' %}" class="side-logout-form">{% csrf_token %}<button class="side-logout" type="submit">↪ Cerrar sesión</button></form>
+</aside>
+<div class="dashboard-main">
+  <div class="dashboard-top"><span>Panel de usuario</span><span>{{ user.correo_electronico }}</span></div>
+  <section class="welcome"><h1>¡Hola, {{ user.nombre }}!</h1><p>Bienvenido a tu panel de ViaSOS. Administra tu información, contactos y códigos QR.</p></section>
+  <div class="dashboard-columns">
+    <div class="dashboard-left">
+      <section class="profile-status card-ui">
+        <h2>Estado de tu perfil</h2><div class="progress-wrap"><div class="progress-ring" style="--progress: {{ profile_completion }}%"><strong>{{ profile_completion }}%</strong></div><div><h3>Perfil de emergencia</h3><p>Completa tu información para una mejor atención en caso de emergencia.</p><a class="text-button" href="#mi-informacion">Completar perfil</a></div></div>
+      </section>
+      <div class="shortcut-grid">
+        <a class="shortcut card-ui" href="#mi-informacion"><span class="shortcut-icon">♙</span><span><b>Mi información</b><small>Edita tus datos personales, médicos y de salud.</small></span>›</a>
+        <a class="shortcut card-ui" href="#contactos"><span class="shortcut-icon">♧</span><span><b>Contactos de emergencia</b><small>Administra hasta 3 contactos para casos de emergencia.</small></span>›</a>
+        <a class="shortcut card-ui" href="#mis-qrs"><span class="shortcut-icon">▦</span><span><b>Mis códigos QR</b><small>Crea, descarga, activa, suspende o elimina tus códigos.</small></span>›</a>
+        <a class="shortcut card-ui" href="#privacidad"><span class="shortcut-icon">⬡</span><span><b>Privacidad</b><small>Elige qué información se muestra al escanear tu QR.</small></span>›</a>
+        <a class="shortcut card-ui" href="#configuracion"><span class="shortcut-icon">⚙</span><span><b>Configuración de cuenta</b><small>Administra las opciones de tu cuenta.</small></span>›</a>
+      </div>
+      <section id="mi-informacion" class="card-ui form-section"><h2>Mi información</h2><form method="post" action="/perfil/guardar/">{% csrf_token %}
+        <div class="form-grid"><label>Teléfono personal<input name="telefono" value="{{ profile.datos_personales.telefono }}" maxlength="20" type="tel" data-chilean-phone inputmode="tel" placeholder="+56 9 1234 5678"></label><label>Dirección<input name="direccion" value="{{ profile.datos_personales.direccion }}" maxlength="160"></label><label>Fecha de nacimiento<input type="date" name="fecha_nacimiento" value="{{ profile.datos_personales.fecha_nacimiento }}" max="{{ today }}" maxlength="10" aria-describedby="birth-date-help"><small id="birth-date-help">Selecciona tu fecha en el calendario. No se admiten fechas futuras.</small></label>
+        <label>Alergias<input name="alergias" value="{{ profile.datos_medicos.alergias }}" maxlength="250"></label><label>Enfermedades crónicas<input name="enfermedades" value="{{ profile.datos_medicos.enfermedades }}" maxlength="250"></label><label>Medicamentos<input name="medicamentos" value="{{ profile.datos_medicos.medicamentos }}" maxlength="250"></label><label>Tipo de sangre<select name="grupo_sanguineo">
+          <option value="">No informado</option>
+          {% for blood in blood_type_options %}<option value="{{ blood }}" {% if profile.datos_medicos.grupo_sanguineo == blood %}selected{% endif %}>{{ blood }}</option>{% endfor %}
+        </select></label><label class="full">Otra información importante<textarea name="otros_antecedentes" maxlength="1000">{{ profile.datos_medicos.otros_antecedentes }}</textarea></label></div>
+        <h3 id="privacidad">Privacidad: autorizar publicación</h3><p class="muted">Los campos personales y médicos son privados por defecto.</p>
+        <div class="privacy-grid">{% for option in privacy_options %}<label class="check-line"><input type="checkbox" name="public_{{ option.field }}" {% if option.checked %}checked{% endif %}>{{ option.label }}</label>{% endfor %}</div>
+        <button class="button button-red">Guardar información</button></form></section>
+      <section id="contactos" class="card-ui contact-manager">
+        <h2>Contactos de emergencia</h2>
+        <p class="muted">Registra hasta 3 personas que puedan ser contactadas en una emergencia. Sus datos y parentesco son privados y no se muestran en la ficha pública.</p>
+        {% for contact in contacts %}
+          <form method="post" action="/contactos/{{ contact.posicion }}/actualizar/" class="contact-edit-form">
+            {% csrf_token %}
+            <h3>{% if contact.posicion == 1 %}Contacto principal{% elif contact.posicion == 2 %}Contacto secundario{% else %}Contacto terciario{% endif %}</h3>
+            <div class="form-grid">
+              <label>Nombre completo<input name="nombre" value="{{ contact.nombre }}" maxlength="100" data-person-name required></label>
+              <label>Teléfono<input name="telefono" type="tel" data-chilean-phone value="{{ contact.telefono }}" placeholder="+56 9 1234 5678" maxlength="20" required></label>
+              <label class="full">Parentesco
+                <select name="parentesco" required>
+                  <option value="">Selecciona el parentesco</option>
+                  <option value="Padre" {% if contact.parentesco == "Padre" %}selected{% endif %}>Padre</option>
+                  <option value="Madre" {% if contact.parentesco == "Madre" %}selected{% endif %}>Madre</option>
+                  <option value="Hermano(a)" {% if contact.parentesco == "Hermano(a)" %}selected{% endif %}>Hermano(a)</option>
+                  <option value="Otro familiar" {% if contact.parentesco == "Otro familiar" %}selected{% endif %}>Otro familiar</option>
+                </select>
+              </label>
+            </div>
+            <div class="contact-form-actions">
+              <button class="button button-red" type="submit">Guardar cambios</button>
+              <button class="button button-light" type="submit" formaction="/contactos/{{ contact.posicion }}/eliminar/" formmethod="post" onclick="return confirm('¿Seguro que deseas eliminar este contacto?')">Eliminar</button>
+            </div>
+          </form>
+        {% empty %}
+          <p>Aún no tienes contactos registrados.</p>
+        {% endfor %}
+        {% if contacts|length < 3 %}
+          <form method="post" action="/contactos/agregar/" class="contact-add-form">
+            {% csrf_token %}
+            <h3>Agregar contacto de emergencia</h3>
+            <div class="form-grid">
+              <label>Nombre completo<input name="nombre" placeholder="Nombre y apellido" maxlength="100" data-person-name required></label>
+              <label>Teléfono<input name="telefono" type="tel" data-chilean-phone placeholder="+56 9 1234 5678" maxlength="20" required></label>
+              <label class="full">Parentesco
+                <select name="parentesco" required>
+                  <option value="">Selecciona el parentesco</option>
+                  <option value="Padre">Padre</option>
+                  <option value="Madre">Madre</option>
+                  <option value="Hermano(a)">Hermano(a)</option>
+                  <option value="Otro familiar">Otro familiar</option>
+                </select>
+              </label>
+            </div>
+            <button class="button button-red" type="submit">+ Agregar contacto</button>
+          </form>
+        {% else %}
+          <p class="hint">Ya tienes el máximo de 3 contactos registrados.</p>
+        {% endif %}
+      </section>
+      <section id="configuracion" class="card-ui"><h2>Configuración de cuenta</h2><p>Sesión iniciada como {{ user.correo_electronico }}.</p></section>
+    </div>
+    <div class="dashboard-right">
+      <section class="active-alert"><div class="alert-symbol">!</div><div><h2>Tu ficha de emergencia está activa</h2><p>Tu información autorizada puede consultarse desde tus códigos QR activos.</p></div></section>
+      <section id="mis-qrs" class="card-ui qr-panel"><div class="panel-heading"><h2>▦ Mis códigos QR <small>({{ qr_count }}/3)</small></h2></div>
+        {% if qrs %}<form method="post" action="{% url 'suspender_todos_qr' %}" class="suspend-all-form">{% csrf_token %}<button class="button button-light" onclick="return confirm('¿Deseas suspender todos tus códigos QR activos?')">Suspender todos los QR</button></form>{% endif %}
+        <form method="post" action="/qr/crear/" class="create-qr-form" data-qr-create>{% csrf_token %}<input name="nombre" placeholder="Nombre del QR (ej. Casco de moto)" maxlength="40" data-qr-name><input name="descripcion" placeholder="Uso o ubicación" maxlength="120"><button class="button button-red">+ Crear QR</button></form>
+        {% for qr in qrs %}<article class="qr-card"><img src="/qr/{{ qr.token }}/imagen/" alt="Código QR"><div class="qr-info"><b>{{ qr.nombre }}</b><small>{{ qr.descripcion }}</small><small>Creado: {{ qr.fecha_creacion|date:"d/m/Y" }}</small></div><span class="status-pill {% if qr.estado == 'activo' %}is-active{% else %}is-suspended{% endif %}">{% if qr.estado == 'activo' %}Activo{% else %}Suspendido{% endif %}</span><a class="qr-test" href="/qr/{{ qr.token }}/">Probar ficha</a><a class="qr-manage" href="/mis-qrs/{{ qr.token }}/">Ver / descargar QR</a><form method="post" action="{% url 'cambiar_estado_qr' qr.token %}">{% csrf_token %}<button class="button button-red qr-action-button">{% if qr.estado == 'activo' %}Suspender{% else %}Reactivar{% endif %}</button></form><form method="post" action="{% url 'eliminar_codigo_qr' qr.token %}">{% csrf_token %}<button class="button button-red qr-action-button danger" onclick="return confirm('¿Eliminar permanentemente este QR?')">Eliminar</button></form></article>{% empty %}<p>Aún no tienes códigos QR.</p>{% endfor %}
+        <p class="hint">Puedes tener hasta 3 códigos QR. Administra cada uno desde esta sección.</p>
+      </section>
+      <section class="card-ui"><h2>Notificaciones</h2>{% for n in notifications %}<p class="notice-line">{{ n.texto }}</p>{% empty %}<p>No tienes notificaciones.</p>{% endfor %}</section>
+      <section id="soporte" class="card-ui"><h2>Solicitar soporte</h2><form method="post" action="/soporte/nuevo/">{% csrf_token %}<label>Asunto<input name="asunto" maxlength="120" required></label><label>Mensaje<textarea name="mensaje" maxlength="2000" required></textarea></label><button class="button button-red">Enviar solicitud</button></form></section>
+    </div>
+  </div>
+</div></div>
+{% endblock %}

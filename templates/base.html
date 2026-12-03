@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}ViaSOS{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><span class="brand-mark">♡</span><span>ViaSOS</span></a>
+  <button class="mobile-menu" type="button" aria-label="Abrir menú" aria-expanded="false" data-mobile-menu>☰</button>
+  <nav class="main-nav">
+    <a href="/">Inicio</a><a href="/#como-funciona">Cómo funciona</a><a href="/#beneficios">Beneficios</a><a href="/#preguntas">Preguntas frecuentes</a>
+    {% if user %}{% if user.rol == "administrador" %}<a class="nav-outline" href="{% url 'panel_administrativo' %}">Administración</a>{% else %}<a class="nav-outline" href="{% url 'panel_usuario' %}">Mi panel</a>{% endif %}<form method="post" action="{% url 'cerrar_sesion' %}" class="nav-logout-form">{% csrf_token %}<button class="nav-solid" type="submit">Cerrar sesión</button></form>
+    {% else %}<a class="nav-outline" href="/registro/">Registrarse</a><a class="nav-solid" href="/ingresar/">Iniciar sesión</a>{% endif %}
+  </nav>
+</header>
+<main class="page-shell">
+{% if messages %}{% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><div class="footer-brand"><span class="footer-heart">♡</span><strong>ViaSOS</strong></div><p>Tu ficha de auxilio digital</p><span class="footer-divider"></span><p>Facilitando ayuda cuando más importa.</p><small>© 2026 ViaSOS · Tu información, bajo tu control.</small></footer>
+<script src="{% static 'js/viasos.js' %}" defer></script>
+</body></html>

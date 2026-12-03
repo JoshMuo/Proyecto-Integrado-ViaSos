@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Ver y descargar QR | ViaSOS{% endblock %}
+{% block content %}
+<section class="qr-detail-page">
+  <a class="back-link" href="/panel/#mis-qrs">← Volver a Mis códigos QR</a>
+  <div class="qr-detail-card">
+    <span class="eyebrow">TU CÓDIGO PERSONALIZADO</span>
+    <h1>{{ qr.nombre }}</h1>
+    <p class="qr-detail-description">{{ qr.descripcion|default:"Código QR de emergencia ViaSOS" }}</p>
+    <div class="qr-large-frame">
+      <img src="/qr/{{ qr.token }}/imagen/" alt="Código QR ViaSOS de {{ qr.nombre }}">
+    </div>
+    <span class="status-pill {% if qr.estado == 'activo' %}is-active{% else %}is-suspended{% endif %}">
+      {% if qr.estado == "activo" %}Activo{% else %}Suspendido{% endif %}
+    </span>
+    <div class="qr-detail-actions">
+      <a class="button button-red" href="/qr/{{ qr.token }}/imagen/?descargar=1">Descargar QR en PNG</a>
+      <button class="button button-light" type="button" onclick="window.print()">Imprimir / Guardar como PDF</button>
+    </div>
+    <p class="hint">Para imprimirlo, utiliza el PNG descargado o selecciona «Guardar como PDF» en el destino de impresión. Imprime a tamaño real y evita recortar los bordes blancos.</p>
+  </div>
+</section>
+{% endblock %}

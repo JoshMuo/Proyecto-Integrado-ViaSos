@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Registro | ViaSOS{% endblock %}{% block content %}
+<div class="form-card"><h1>Crear cuenta</h1><form method="post">{% csrf_token %}
+<label>Nombre<input name="nombre" autocomplete="given-name" maxlength="50" data-person-name value="{{ form_data.nombre|default:'' }}" required></label><label>Apellido<input name="apellido" autocomplete="family-name" maxlength="60" data-person-name value="{{ form_data.apellido|default:'' }}" required></label>
+<label>Correo electrónico<input type="email" name="correo_electronico" autocomplete="email" maxlength="254" value="{{ form_data.correo_electronico|default:'' }}" required></label>
+<label>Contraseña
+<input type="password" name="contrasena" minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="password-guidance" required>
+<small id="password-guidance" class="password-guidance">Usa 12 caracteres o más, combinando mayúsculas, minúsculas, números y símbolos. Evita incluir tu nombre, apellido o datos que puedan identificarte.</small>
+</label>
+<label>Confirmar contraseña<input type="password" name="confirmar_contrasena" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+<label>Pregunta secreta
+<select name="pregunta_secreta" required>
+<option value="">Selecciona una pregunta de seguridad</option>
+<option value="¿Cuál es el nombre de tu primera mascota?" {% if form_data.pregunta_secreta == "¿Cuál es el nombre de tu primera mascota?" %}selected{% endif %}>¿Cuál es el nombre de tu primera mascota?</option>
+<option value="¿En qué ciudad naciste?" {% if form_data.pregunta_secreta == "¿En qué ciudad naciste?" %}selected{% endif %}>¿En qué ciudad naciste?</option>
+<option value="¿Cuál es el nombre de tu primera escuela?" {% if form_data.pregunta_secreta == "¿Cuál es el nombre de tu primera escuela?" %}selected{% endif %}>¿Cuál es el nombre de tu primera escuela?</option>
+</select></label>
+<label>Respuesta secreta<input name="respuesta_secreta" maxlength="100" autocomplete="off" required></label>
+<label class="check"><input type="checkbox" name="acepta_terminos" required> Acepto los términos y la política de privacidad.</label><button class="button button-red">Crear cuenta</button></form></div>{% endblock %}

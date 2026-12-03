@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Ficha de emergencia | ViaSOS{% endblock %}
+{% block content %}
+<div class="emergency-page">
+  <div class="emergency-brand"><div class="emergency-logo">♥</div><div><strong>ViaSOS</strong><span>Ficha de Emergencia</span></div></div>
+  <div class="emergency-warning"><span>✚</span><div><b>Información de emergencia</b><p>Esta ficha contiene datos relevantes para facilitar una atención rápida y segura.</p></div></div>
+  <section class="identity-card"><div class="avatar-placeholder">♙</div><div class="identity-name"><h1>{{ nombre }} {{ apellido }}</h1>{% if datos_personales.fecha_nacimiento and privacidad.fecha_nacimiento %}<p>{{ datos_personales.fecha_nacimiento }}</p>{% endif %}</div></section>
+  {% if datos_personales.telefono and privacidad.telefono or datos_personales.direccion and privacidad.direccion %}
+  <section class="emergency-section"><h2>Información de contacto</h2><div class="section-content">
+    {% if datos_personales.telefono and privacidad.telefono %}<p>☎ <span><b>Teléfono personal</b>{{ datos_personales.telefono }}</span></p>{% endif %}
+    {% if datos_personales.direccion and privacidad.direccion %}<p>⌖ <span><b>Dirección</b>{{ datos_personales.direccion }}</span></p>{% endif %}
+  </div></section>{% endif %}
+  {% if datos_medicos.alergias and privacidad.alergias or datos_medicos.enfermedades and privacidad.enfermedades or datos_medicos.medicamentos and privacidad.medicamentos or datos_medicos.grupo_sanguineo and privacidad.grupo_sanguineo or datos_medicos.otros_antecedentes and privacidad.otros_antecedentes %}
+  <section class="emergency-section"><h2>Información médica</h2><div class="section-content">
+    {% if datos_medicos.grupo_sanguineo and privacidad.grupo_sanguineo %}<p>● <span><b>Grupo sanguíneo:</b> {{ datos_medicos.grupo_sanguineo }}</span></p>{% endif %}
+    {% if datos_medicos.alergias and privacidad.alergias %}<p>✚ <span><b>Alergias:</b> {{ datos_medicos.alergias }}</span></p>{% endif %}
+    {% if datos_medicos.enfermedades and privacidad.enfermedades %}<p>♥ <span><b>Enfermedades:</b> {{ datos_medicos.enfermedades }}</span></p>{% endif %}
+    {% if datos_medicos.medicamentos and privacidad.medicamentos %}<p>▰ <span><b>Medicamentos:</b> {{ datos_medicos.medicamentos }}</span></p>{% endif %}
+    {% if datos_medicos.otros_antecedentes and privacidad.otros_antecedentes %}<p>✚ <span><b>Información adicional:</b> {{ datos_medicos.otros_antecedentes }}</span></p>{% endif %}
+  </div></section>{% endif %}
+  <section class="emergency-section"><h2>Contactos de emergencia</h2><div class="section-content contactos-content">
+    {% if contactos %}
+      {% for c in contactos %}
+        {% if c.disponible_sms %}
+          <a class="contact-action" href="#" data-sms-contact data-telefono="{{ c.telefono_sms }}" data-titular="{{ nombre }} {{ apellido }}" aria-label="Enviar SMS al {{ c.label|lower }}">
+            ◉ Contactar contacto de emergencia
+          </a>
+        {% else %}
+          <button class="contact-action simulated" type="button" disabled aria-disabled="true" title="Este contacto no tiene un número telefónico válido">
+            ◉ Contacto sin número disponible
+          </button>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <p>No hay contactos de emergencia registrados.</p>
+    {% endif %}
+    <p class="privacy-note">ⓘ Los datos de los contactos de emergencia son privados y no se muestran por seguridad.</p>
+  </div></section>
+  <section class="emergency-numbers"><h3>Recordatorio · Servicios de emergencia en Chile</h3><p>Ambulancia (SAMU): <b>131</b> · Bomberos: <b>132</b> · Carabineros: <b>133</b> · PDI: <b>134</b></p></section>
+  <p class="emergency-disclaimer">La información visible depende de las autorizaciones de privacidad del titular.</p>
+</div>
+{% endblock %}
