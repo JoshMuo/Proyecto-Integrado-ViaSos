@@ -5,6 +5,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.http import Http404, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
@@ -32,12 +34,20 @@ def register(request):
   n=request.POST.get('name','').strip(); s=request.POST.get('surname','').strip(); e=request.POST.get('email','').strip().lower(); p=request.POST.get('password','')
   if not all([n, s, e, p]) or p != request.POST.get('confirm'):
    messages.error(request, 'Completa los campos y verifica la contraseña.')
-  elif len(p) < 10:
-   messages.error(request, 'La contraseña debe tener al menos 10 caracteres.')
-  elif User.objects.filter(username=e).exists():
-   messages.error(request, 'Ese correo ya está registrado.')
+  elif len(n) > 150 or len(s) > 150:
+   messages.error(request, 'El nombre y apellido no pueden superar 150 caracteres.')
   else:
-   u=User.objects.create_user(username=e,email=e,password=p,first_name=n,last_name=s); Perfil.objects.create(user=u); login(request,u); return redirect('dashboard')
+   try:
+    validate_email(e)
+   except ValidationError:
+    messages.error(request, 'Ingresa un correo electrónico válido.')
+   else:
+    if len(p) < 10:
+     messages.error(request, 'La contraseña debe tener al menos 10 caracteres.')
+    elif User.objects.filter(username=e).exists():
+     messages.error(request, 'Ese correo ya está registrado.')
+    else:
+     u=User.objects.create_user(username=e,email=e,password=p,first_name=n,last_name=s); Perfil.objects.create(user=u); login(request,u); return redirect('dashboard')
  return page(request, 'register')
 # AUTENTICACIÓN: verifica correo/contraseña con el backend de autenticación Django.
 # AUTENTICACIÓN: verifica correo/contraseña con el backend de autenticación Django.

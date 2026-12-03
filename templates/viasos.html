@@ -107,10 +107,10 @@
             <form method="post">
                 {% csrf_token %}
                 <label>Nombre
-                    <input name="name" autocomplete="given-name" required>
+                    <input name="name" autocomplete="given-name" maxlength="150" required>
                 </label>
                 <label>Apellido
-                    <input name="surname" autocomplete="family-name" required>
+                    <input name="surname" autocomplete="family-name" maxlength="150" required>
                 </label>
                 <label>Correo
                     <input name="email" type="email" autocomplete="username" required>
