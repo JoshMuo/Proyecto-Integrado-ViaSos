@@ -184,9 +184,13 @@ def admin_settings(request):
  if not admin_required(request): return redirect('login')
  setting, _ = Configuracion.objects.get_or_create(key='whatsapp_mode', defaults={'value':'simulation'})
  if request.method == 'POST':
-  setting.value = request.POST.get('whatsapp_mode', 'simulation')
-  setting.save()
-  messages.success(request, 'Configuración guardada.')
+  mode=request.POST.get('whatsapp_mode','')
+  if mode not in {'simulation','whatsapp'}:
+   messages.error(request,'Selecciona un modo de contacto válido.')
+  else:
+   setting.value = mode
+   setting.save()
+   messages.success(request, 'Configuración guardada.')
  return page(request, 'settings', {'mode': setting.value})
 # ADMIN SOPORTE: lista solicitudes para su revisión.
 # ADMIN SOPORTE: lista solicitudes para su revisión.
@@ -200,7 +204,14 @@ def admin_support(request):
 # ADMIN SOPORTE: actualiza el ticket y notifica al usuario si hay respuesta.
 def admin_update_ticket(request,pk):
  if not admin_required(request):return redirect('login')
- t=get_object_or_404(Soporte,pk=pk); t.status=request.POST.get('status','pending'); t.reply=request.POST.get('reply',''); t.save(); Notificacion.objects.create(user=t.user,text='Respuesta de soporte: '+t.reply) if t.reply else None; return redirect('admin_dashboard')
+ t=get_object_or_404(Soporte,pk=pk)
+ status=request.POST.get('status','pending'); reply=request.POST.get('reply','').strip()
+ if status not in dict(Soporte.ESTADOS):
+  messages.error(request,'Selecciona un estado válido para la solicitud.')
+  return redirect('admin_dashboard')
+ t.status=status; t.reply=reply; t.save()
+ if reply: Notificacion.objects.create(user=t.user,text='Respuesta de soporte: '+reply)
+ return redirect('admin_dashboard')
 # DETALLE QR: muestra la imagen del código al propietario autenticado.
 # DETALLE QR: muestra la imagen del código al propietario autenticado.
 # DETALLE QR: muestra al propietario el QR seleccionado.
