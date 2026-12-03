@@ -22,6 +22,7 @@ class Perfil(models.Model):
     public_medications = models.BooleanField(default=False)
     public_blood_type = models.BooleanField(default=False)
     public_other = models.BooleanField(default=False)
+    public_contacts = models.BooleanField(default=False)
 
 # Contactos privados que se administran desde el panel del propietario.
 class Contacto(models.Model):

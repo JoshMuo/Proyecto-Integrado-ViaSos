@@ -156,7 +156,8 @@
         <label class="check"><input type="checkbox" name="public_conditions" {% if profile.public_conditions %}checked{% endif %}> Mostrar enfermedades</label>
         <label class="check"><input type="checkbox" name="public_medications" {% if profile.public_medications %}checked{% endif %}> Mostrar medicamentos</label>
         <label class="check"><input type="checkbox" name="public_blood_type" {% if profile.public_blood_type %}checked{% endif %}> Mostrar tipo de sangre</label>
-        <label class="check"><input type="checkbox" name="public_other" {% if profile.public_other %}checked{% endif %}> Mostrar otra información</label><button>Guardar información</button></form></section>
+        <label class="check"><input type="checkbox" name="public_other" {% if profile.public_other %}checked{% endif %}> Mostrar otra información</label>
+        <label class="check"><input type="checkbox" name="public_contacts" {% if profile.public_contacts %}checked{% endif %}> Mostrar contactos de emergencia</label><button>Guardar información</button></form></section>
 
         <!-- CONTACTOS: lista y formularios de alta/baja con límite de tres contactos. -->
         <section id="contactos" class="card"><h2>Contactos de emergencia (máximo 3)</h2>
@@ -198,7 +199,9 @@
         <h1>Ficha de emergencia</h1><section class="card"><h2>{{ owner.first_name }} {{ owner.last_name }}</h2>
         {% if p.public_phone %}<p>Teléfono: {{ p.phone }}</p>{% endif %}{% if p.public_address %}<p>Dirección: {{ p.address }}</p>{% endif %}{% if p.public_birth_date %}<p>Fecha de nacimiento: {{ p.birth_date }}</p>{% endif %}
         {% if p.public_allergies %}<p>Alergias: {{ p.allergies }}</p>{% endif %}{% if p.public_conditions %}<p>Enfermedades: {{ p.conditions }}</p>{% endif %}{% if p.public_medications %}<p>Medicamentos: {{ p.medications }}</p>{% endif %}
-        {% if p.public_blood_type %}<p>Tipo de sangre: {{ p.blood_type }}</p>{% endif %}{% if p.public_other %}<p>Otra información: {{ p.other }}</p>{% endif %}<p>Si corresponde, contacta a los servicios de emergencia.</p></section>
+        {% if p.public_blood_type %}<p>Tipo de sangre: {{ p.blood_type }}</p>{% endif %}{% if p.public_other %}<p>Otra información: {{ p.other }}</p>{% endif %}
+        {% if p.public_contacts %}<h3>Contactos de emergencia</h3>{% for contact in contacts %}<p>{{ contact.name }} — <a href="tel:{{ contact.phone }}">{{ contact.phone }}</a> — {{ contact.relationship }}</p>{% empty %}<p>No hay contactos disponibles.</p>{% endfor %}{% endif %}
+        <p>Si corresponde, contacta a los servicios de emergencia.</p></section>
 
     <!-- DETALLE QR: presenta al propietario la imagen del código seleccionado. -->
     {% elif section == 'qr_detail' %}

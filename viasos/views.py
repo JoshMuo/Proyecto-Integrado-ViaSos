@@ -93,6 +93,7 @@ def save_profile(request):
  for field,value in values.items():
   setattr(p,field,value)
   setattr(p,'public_'+field,request.POST.get('public_'+field)=='on')
+ p.public_contacts=request.POST.get('public_contacts')=='on'
  p.save(); messages.success(request,'Información guardada.'); return redirect('/panel/#informacion')
 @require_POST
 # CONTACTOS: agrega un contacto privado respetando el máximo de tres.
@@ -163,7 +164,8 @@ def qr_image(request,token):
 # FICHA PÚBLICA: muestra solo campos autorizados y códigos activos.
 def public_profile(request,token):
  q=get_object_or_404(CodigoQR,token=token,active=True,user__is_active=True); u=q.user; p=u.viasos
- return page(request, 'public_profile', {'owner':u,'p':p})
+ contacts=Contacto.objects.filter(user=u).order_by('position') if p.public_contacts else []
+ return page(request, 'public_profile', {'owner':u,'p':p,'contacts':contacts})
 # SOPORTE: registra una solicitud y genera una notificación para el usuario.
 # SOPORTE: registra una solicitud y genera una notificación para el usuario.
 # SOPORTE: crea la solicitud y una notificación para el usuario.
