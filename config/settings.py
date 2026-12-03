@@ -7,6 +7,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'viasos-local-development-key-change-before-sharing')
 DEBUG = True  # Activado para desarrollo local; desactivar al publicar en producción.
 ALLOWED_HOSTS = ['*']  # Permite pruebas desde otros equipos de la misma red local.
+VIASOS_PUBLIC_URL = os.getenv('VIASOS_PUBLIC_URL', '').rstrip('/')
 
 # Aplicaciones integradas de Django más la aplicación ViaSOS.
 INSTALLED_APPS = [

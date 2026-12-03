@@ -152,7 +152,11 @@ def delete_qr(request,token):
 # QR: construye la dirección pública que se codifica dentro de la imagen.
 # QR: construye la dirección pública que se codifica dentro de la imagen.
 # QR: construye la dirección pública que se guarda dentro de la imagen.
-def qr_target(request,token): return request.build_absolute_uri(f'/qr/{token}/')
+def qr_target(request,token):
+ path=f'/qr/{token}/'
+ if settings.VIASOS_PUBLIC_URL:
+  return f'{settings.VIASOS_PUBLIC_URL}{path}'
+ return request.build_absolute_uri(path)
 # QR: genera la imagen PNG descargable a partir de la dirección pública.
 # QR: genera la imagen PNG descargable a partir de la dirección pública.
 # QR: genera y devuelve el archivo PNG del código.
