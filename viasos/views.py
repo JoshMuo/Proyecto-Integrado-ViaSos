@@ -169,6 +169,8 @@ def qr_image(request,token):
 def public_profile(request,token):
  q=get_object_or_404(CodigoQR,token=token,active=True,user__is_active=True); u=q.user; p=u.viasos
  contacts=Contacto.objects.filter(user=u).order_by('position') if p.public_contacts else []
+ for contact in contacts:
+  contact.phone_uri=quote(contact.phone,safe='+-.()')
  return page(request, 'public_profile', {'owner':u,'p':p,'contacts':contacts})
 # SOPORTE: registra una solicitud y genera una notificación para el usuario.
 # SOPORTE: registra una solicitud y genera una notificación para el usuario.
