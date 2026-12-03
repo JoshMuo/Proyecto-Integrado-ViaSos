@@ -92,3 +92,27 @@ Proyecto-Integrado-Viasos/
 
 - **URL oficial:** https://viasos.proyectosjm.cl/
 - **Estado:** Desplegado y operativo.
+
+## Configuración de producción
+
+La aplicación usa Django y SQLite. Antes de habilitar el sitio en producción, configura estas variables en el panel del hosting:
+
+| Variable | Uso |
+| --- | --- |
+| `DJANGO_DEBUG` | Debe ser `false` en producción. |
+| `DJANGO_SECRET_KEY` | Clave secreta larga y privada. |
+| `DJANGO_ALLOWED_HOSTS` | Lista separada por comas de los dominios permitidos. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Orígenes HTTPS permitidos para formularios, separados por comas. |
+| `VIASOS_PUBLIC_URL` | URL HTTPS pública usada al generar códigos QR. |
+| `VIASOS_SQLITE_PATH` | Ruta persistente y escribible para el archivo SQLite. |
+
+Configura el servidor WSGI con `config.wsgi.application` y ejecuta durante el despliegue:
+
+```text
+python manage.py migrate
+python manage.py collectstatic --noinput
+```
+
+El directorio `staticfiles/` contiene los archivos recolectados y debe ser servido por el servidor web. La ruta SQLite debe quedar fuera de directorios temporales y contar con permisos de escritura para el proceso de ViaSOS. La disponibilidad de almacenamiento persistente y la configuración de archivos estáticos dependen del proveedor del hosting.
+
+El comando `python manage.py seed_demo` está bloqueado en producción por defecto. No habilites `VIASOS_ALLOW_DEMO_DATA` en el sitio público.
