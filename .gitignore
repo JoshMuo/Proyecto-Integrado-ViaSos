@@ -14,6 +14,7 @@ __pycache__/
 # Bases de datos locales y logs
 *.sqlite3
 *.log
+staticfiles/
 
 # Editores y sistema operativo
 .vscode/
