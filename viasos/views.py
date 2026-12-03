@@ -89,8 +89,15 @@ def save_profile(request):
 def add_contact(request):
  u=me(request)
  if not u:return redirect('login')
- if Contacto.objects.filter(user=u).count()>=3: messages.error(request,'Máximo 3 contactos.')
- else: Contacto.objects.create(user=u,name=request.POST.get('name',''),phone=request.POST.get('phone',''),relationship=request.POST.get('relationship','Otro familiar'),position=Contacto.objects.filter(user=u).count()+1)
+ name=request.POST.get('name','').strip(); phone=request.POST.get('phone','').strip(); relationship=request.POST.get('relationship','Otro familiar').strip()
+ if not name or not phone or len(name)>120 or len(phone)>40:
+  messages.error(request,'Completa el nombre y teléfono usando un máximo de 120 y 40 caracteres.')
+ elif relationship not in {'Padre','Madre','Hermano(a)','Otro familiar'}:
+  messages.error(request,'Selecciona un parentesco válido.')
+ else:
+  count=Contacto.objects.filter(user=u).count()
+  if count>=3: messages.error(request,'Máximo 3 contactos.')
+  else: Contacto.objects.create(user=u,name=name,phone=phone,relationship=relationship,position=count+1)
  return redirect('/panel/#contactos')
 @require_POST
 # CONTACTOS: elimina un contacto del propietario y reordena posiciones.
@@ -107,8 +114,10 @@ def delete_contact(request,pk):
 def create_qr(request):
  u=me(request)
  if not u:return redirect('login')
- if CodigoQR.objects.filter(user=u).count()>=3: messages.error(request,'Máximo 3 códigos QR.')
- else: CodigoQR.objects.create(user=u,token=secrets.token_urlsafe(18),name=request.POST.get('name') or 'Mi QR',description=request.POST.get('description',''))
+ name=request.POST.get('name','').strip() or 'Mi QR'; description=request.POST.get('description','').strip()
+ if len(name)>100 or len(description)>255: messages.error(request,'El nombre admite hasta 100 caracteres y la descripción hasta 255.')
+ elif CodigoQR.objects.filter(user=u).count()>=3: messages.error(request,'Máximo 3 códigos QR.')
+ else: CodigoQR.objects.create(user=u,token=secrets.token_urlsafe(18),name=name,description=description)
  return redirect('/panel/#qrs')
 @require_POST
 # QR: alterna el estado activo/suspendido del código del propietario.
