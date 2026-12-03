@@ -82,8 +82,17 @@ def save_profile(request):
  u=me(request)
  if not u:return redirect('login')
  p=u.viasos
- for f in ['phone','address','birth_date','allergies','conditions','medications','blood_type','other']: setattr(p,f,request.POST.get(f,'').strip())
- for f in ['phone','address','birth_date','allergies','conditions','medications','blood_type','other']: setattr(p,'public_'+f,request.POST.get('public_'+f)=='on')
+ fields=('phone','address','birth_date','allergies','conditions','medications','blood_type','other')
+ values={field:request.POST.get(field,'').strip() for field in fields}
+ for field,value in values.items():
+  model_field=Perfil._meta.get_field(field)
+  limit=model_field.max_length or 2000
+  if len(value)>limit:
+   messages.error(request,f'El campo {field} supera el máximo de {limit} caracteres.')
+   return redirect('/panel/#informacion')
+ for field,value in values.items():
+  setattr(p,field,value)
+  setattr(p,'public_'+field,request.POST.get('public_'+field)=='on')
  p.save(); messages.success(request,'Información guardada.'); return redirect('/panel/#informacion')
 @require_POST
 # CONTACTOS: agrega un contacto privado respetando el máximo de tres.
