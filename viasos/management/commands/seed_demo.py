@@ -1,5 +1,7 @@
 """Carga seis cuentas ficticias y registros básicos para presentar ViaSOS."""
 import secrets
+from django.conf import settings
+from django.core.management.base import CommandError
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from viasos.models import Perfil, Contacto, CodigoQR, Notificacion, Configuracion, Soporte, Pregunta
@@ -8,6 +10,9 @@ class Command(BaseCommand):
     help = 'Crea las seis cuentas de demostración sin duplicarlas.'
 
     def handle(self, *args, **kwargs):
+        if not settings.DEBUG and not getattr(settings, 'ALLOW_DEMO_DATA', False):
+            raise CommandError('La carga de cuentas de demostración está deshabilitada en producción.')
+
         # Correo, contraseña y rol de cada cuenta de demostración.
         cuentas = [
             ('Administrador', 'ViaSOS', 'admin@viasos.local', 'ViaSOS_Admin_2026!', 'admin'),
