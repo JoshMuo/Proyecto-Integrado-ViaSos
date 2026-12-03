@@ -20,7 +20,7 @@ Actualmente, el proyecto se encuentra en su segunda etapa de desarrollo, enfocad
 - Planificación mediante metodología ágil **Scrum** (Sprints definidos).
 - Definición de la arquitectura del sistema (Modelo 4+1).
 - Diseño del prototipo funcional y flujos de usuario.
-- Estructuración de la base de datos NoSQL (MongoDB).
+- Modelos relacionales gestionados por Django y almacenados en SQLite.
 - Definición de políticas de seguridad y control de acceso.
 
 
@@ -30,9 +30,8 @@ Actualmente, el proyecto se encuentra en su segunda etapa de desarrollo, enfocad
 | :--- | :--- |
 | **Frontend** | HTML, CSS y JavaScript |
 | **Backend** | Python y Django |
-| **Base de Datos** | MongoDB (NoSQL) |
-| **Conector DB** | PyMongo |
-| **Administración DB**| MongoDB Compass |
+| **Base de Datos** | SQLite |
+| **Acceso a datos** | ORM de Django |
 | **Control de Versiones**| Git y GitHub |
 | **Editor de Código** | Visual Studio Code |
 
@@ -40,15 +39,15 @@ Actualmente, el proyecto se encuentra en su segunda etapa de desarrollo, enfocad
 
 ## 🏗️ Arquitectura del Sistema
 El sistema se rige bajo el patrón **Modelo-Vista-Controlador (MVC)**, adaptado al patrón **MVT (Modelo-Vista-Plantilla)** nativo de Django:
-1. **Modelo:** Gestión de datos y comunicación con MongoDB (vía PyMongo).
+1. **Modelo:** Gestión de perfiles, contactos, códigos QR y soporte mediante el ORM de Django.
 2. **Vista:** Interfaz de usuario desarrollada con HTML/CSS/JS.
 3. **Controlador:** Lógica de negocio y procesamiento de solicitudes en Django.
 
 ### Vistas del Sistema (Paradigma 4+1)
 - **Vista Lógica:** Diagrama de clases con entidades como Usuario, Perfil, Contactos, QR, Soporte, Notificaciones y Preguntas.
-- **Vista de Desarrollo:** Separación de componentes Frontend (vistas pública/privada) y Backend (autenticación, lógica de negocio, PyMongo).
+- **Vista de Desarrollo:** Aplicación Django con plantillas HTML, estilos CSS, JavaScript y autenticación integrada.
 - **Vista de Procesos:** Flujos de consulta pública por QR y administración privada del perfil.
-- **Vista Física:** Despliegue en servidor web (Freehost.cl) y base de datos MongoDB.
+- **Vista Física:** Aplicación desplegada en un servidor web; el almacenamiento actual del código es SQLite.
 
 
 
@@ -77,10 +76,10 @@ Proyecto-Integrado-Viasos/
 ## Tecnologías utilizadas
 
 - **Backend:** Python 3.12 y Django
-- **Base de datos:** MongoDB Atlas
+- **Base de datos:** SQLite
 - **Frontend:** HTML5, CSS3 y JavaScript
 - **Generación de QR:** Librería `qrcode` (Python)
-- **Despliegue:** cPanel con Phusion Passenger
+- **Despliegue:** WSGI compatible con Django; consultar la configuración específica del proveedor
 
 ## Seguridad y privacidad
 
