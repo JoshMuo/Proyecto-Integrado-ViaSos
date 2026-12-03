@@ -9,7 +9,7 @@
 html {
   scroll-behavior: smooth;
 }
-- {
+* {
   box-sizing: border-box;
 }
 body {
@@ -320,5 +320,43 @@ button.danger:hover { background: #333; }
   }
   .mobile-menu-toggle:not([hidden])[aria-expanded="false"] + nav {
     display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    width: calc(100% - 24px);
+    margin: 16px auto;
+  }
+  .card {
+    padding: 14px;
+  }
+  .landing-hero {
+    gap: 18px;
+    padding: 20px;
+  }
+  .row {
+    align-items: stretch;
+  }
+  .row form {
+    flex: 1 1 100%;
+  }
+  .row form button {
+    min-height: 44px;
+    width: 100%;
+  }
+  .site-header nav a,
+  .site-header nav button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
