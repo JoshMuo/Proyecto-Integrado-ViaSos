@@ -1,0 +1,34 @@
+        <h1>Panel de {{ request.user.first_name }}</h1>
+        <section id="informacion" class="card"><h2>Mi información</h2><form method="post" action="/perfil/guardar/">{% csrf_token %}
+        <label>Teléfono<input name="phone" value="{{ profile.phone }}"></label><label>Dirección<input name="address" value="{{ profile.address }}"></label><label>Fecha de nacimiento<input name="birth_date" value="{{ profile.birth_date }}"></label>
+        <label>Alergias<input name="allergies" value="{{ profile.allergies }}"></label><label>Enfermedades<input name="conditions" value="{{ profile.conditions }}"></label><label>Medicamentos<input name="medications" value="{{ profile.medications }}"></label>
+        <label>Tipo de sangre<input name="blood_type" value="{{ profile.blood_type }}"></label><label>Otra información<textarea name="other">{{ profile.other }}</textarea></label>
+        <h3>Datos autorizados para mostrar en la ficha QR</h3>
+        <label class="check"><input type="checkbox" name="public_phone" {% if profile.public_phone %}checked{% endif %}> Mostrar teléfono</label>
+        <label class="check"><input type="checkbox" name="public_address" {% if profile.public_address %}checked{% endif %}> Mostrar dirección</label>
+        <label class="check"><input type="checkbox" name="public_birth_date" {% if profile.public_birth_date %}checked{% endif %}> Mostrar fecha de nacimiento</label>
+        <label class="check"><input type="checkbox" name="public_allergies" {% if profile.public_allergies %}checked{% endif %}> Mostrar alergias</label>
+        <label class="check"><input type="checkbox" name="public_conditions" {% if profile.public_conditions %}checked{% endif %}> Mostrar enfermedades</label>
+        <label class="check"><input type="checkbox" name="public_medications" {% if profile.public_medications %}checked{% endif %}> Mostrar medicamentos</label>
+        <label class="check"><input type="checkbox" name="public_blood_type" {% if profile.public_blood_type %}checked{% endif %}> Mostrar tipo de sangre</label>
+        <label class="check"><input type="checkbox" name="public_other" {% if profile.public_other %}checked{% endif %}> Mostrar otra información</label>
+        <label class="check"><input type="checkbox" name="public_contacts" {% if profile.public_contacts %}checked{% endif %}> Mostrar contactos de emergencia</label><button>Guardar información</button></form></section>
+
+        <!-- CONTACTOS: lista y formularios de alta/baja con límite de tres contactos. -->
+        <section id="contactos" class="card"><h2>Contactos de emergencia (máximo 3)</h2>
+        {% for c in contacts %}<div class="row"><span>{{ c.name }} — {{ c.phone }} — {{ c.relationship }}</span><form method="post" action="/contactos/{{ c.id }}/eliminar/">{% csrf_token %}<button class="danger">Eliminar</button></form></div>{% empty %}<p>No tienes contactos.</p>{% endfor %}
+        {% if contacts|length < 3 %}<form method="post" action="/contactos/agregar/">{% csrf_token %}<label>Nombre<input name="name" required></label><label>Teléfono<input name="phone" required></label><label>Parentesco<select name="relationship"><option>Padre</option><option>Madre</option><option>Hermano(a)</option><option>Otro familiar</option></select></label><button>Agregar contacto</button></form>{% endif %}</section>
+
+        <!-- QR: creación, visualización, descarga, suspensión y eliminación. -->
+        <section id="qrs" class="card"><h2>Mis códigos QR (máximo 3)</h2>
+        {% if qrs|length < 3 %}<form method="post" action="/qr/crear/">{% csrf_token %}<label>Nombre del QR<input name="name" placeholder="Mi QR"></label><label>Descripción<input name="description"></label><button>Crear QR</button></form>{% endif %}
+        {% for q in qrs %}<div class="row"><span>{{ q.name }} — {% if q.active %}Activo{% else %}Suspendido{% endif %}</span><span><a href="/mis-qrs/{{ q.token }}/">Ver QR</a> · <a href="/qr/{{ q.token }}/imagen/">Descargar</a></span>
+        <form method="post" action="/qr/{{ q.token }}/estado/">{% csrf_token %}<button>Activar / suspender</button></form><form method="post" action="/qr/{{ q.token }}/eliminar/">{% csrf_token %}<button class="danger">Eliminar</button></form></div>{% empty %}<p>No tienes códigos QR.</p>{% endfor %}</section>
+
+        <!-- SOPORTE USUARIO: crea tickets y muestra su estado y respuesta. -->
+        <section id="soporte" class="card"><h2>Soporte</h2><form method="post" action="/soporte/nuevo/">{% csrf_token %}<label>Asunto<input name="subject" required></label><label>Mensaje<textarea name="body" required></textarea></label><button>Enviar solicitud</button></form>
+        <h3>Mis solicitudes</h3>{% for t in tickets %}<p>{{ t.subject }} — {{ t.get_status_display }}{% if t.reply %}<br>Respuesta: {{ t.reply }}{% endif %}</p>{% empty %}<p>No hay solicitudes.</p>{% endfor %}</section>
+        <!-- NOTIFICACIONES: mensajes internos dirigidos a la cuenta. -->
+        <section class="card"><h2>Notificaciones</h2>{% for n in notifications %}<p>{{ n.text }}</p>{% empty %}<p>Sin notificaciones.</p>{% endfor %}</section>
+
+    <!-- ADMIN VIA SOS: gestión básica de usuarios y vista resumida de tickets. -->

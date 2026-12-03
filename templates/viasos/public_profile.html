@@ -1,0 +1,8 @@
+        <h1>Ficha de emergencia</h1><section class="card"><h2>{{ owner.first_name }} {{ owner.last_name }}</h2>
+        {% if p.public_phone %}<p>Teléfono: {{ p.phone }}</p>{% endif %}{% if p.public_address %}<p>Dirección: {{ p.address }}</p>{% endif %}{% if p.public_birth_date %}<p>Fecha de nacimiento: {{ p.birth_date }}</p>{% endif %}
+        {% if p.public_allergies %}<p>Alergias: {{ p.allergies }}</p>{% endif %}{% if p.public_conditions %}<p>Enfermedades: {{ p.conditions }}</p>{% endif %}{% if p.public_medications %}<p>Medicamentos: {{ p.medications }}</p>{% endif %}
+        {% if p.public_blood_type %}<p>Tipo de sangre: {{ p.blood_type }}</p>{% endif %}{% if p.public_other %}<p>Otra información: {{ p.other }}</p>{% endif %}
+        {% if p.public_contacts %}<h3>Contactos de emergencia</h3>{% for contact in contacts %}<p>{{ contact.name }} — <a href="tel:{{ contact.phone_uri }}">{{ contact.phone }}</a> — {{ contact.relationship }}</p>{% empty %}<p>No hay contactos disponibles.</p>{% endfor %}{% endif %}
+        <p>Si corresponde, contacta a los servicios de emergencia.</p></section>
+
+    <!-- DETALLE QR: presenta al propietario la imagen del código seleccionado. -->

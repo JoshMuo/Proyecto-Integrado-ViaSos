@@ -1,0 +1,5 @@
+        <h1>Administración ViaSOS</h1><p><a href="/admin-viasos/usuarios/">Usuarios</a> · <a href="/admin-viasos/configuracion/">Configuración</a> · <a href="/admin-viasos/soporte/">Soporte</a> · <a href="/admin/">Administrador Django</a></p>
+        <section class="card"><h2>Usuarios</h2>{% for u in users %}<div class="row"><span>{{ u.first_name }} {{ u.last_name }} ({{ u.email }}) — {% if u.is_active %}Activo{% else %}Suspendido{% endif %}</span><form method="post" action="/admin-viasos/usuarios/{{ u.id }}/estado/">{% csrf_token %}<button>Activar / suspender</button></form></div>{% empty %}<p>No hay usuarios registrados.</p>{% endfor %}</section>
+        <section class="card"><h2>Solicitudes recientes</h2>{% for t in tickets %}<p>{{ t.subject }} — {{ t.user.username }} — {{ t.get_status_display }}</p>{% empty %}<p>No hay solicitudes.</p>{% endfor %}</section>
+
+    <!-- CONFIGURACIÓN ADMIN: guarda el modo demostración/WhatsApp. -->

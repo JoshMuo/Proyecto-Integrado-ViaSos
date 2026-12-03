@@ -1,0 +1,5 @@
+        <h1>Configuración de ViaSOS</h1><p><a href="/admin-viasos/">Volver al panel administrativo</a></p><section class="card"><h2>Modo de contacto WhatsApp</h2><form method="post">{% csrf_token %}
+        <label class="check"><input type="radio" name="whatsapp_mode" value="simulation" {% if mode == 'simulation' %}checked{% endif %}> Simulación (no envía mensajes)</label>
+        <label class="check"><input type="radio" name="whatsapp_mode" value="whatsapp" {% if mode == 'whatsapp' %}checked{% endif %}> WhatsApp (prepara un mensaje externo)</label><button>Guardar configuración</button></form></section>
+
+    <!-- SOPORTE ADMIN: consulta, responde y actualiza el estado de cada solicitud. -->

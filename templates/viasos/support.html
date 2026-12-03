@@ -1,0 +1,5 @@
+        <h1>Solicitudes de soporte</h1><p><a href="/admin-viasos/">Volver al panel administrativo</a></p>
+        {% for ticket in tickets %}<section class="card"><h2>{{ ticket.subject }}</h2><p>Usuario: {{ ticket.user.username }} | Estado: {{ ticket.get_status_display }}</p><p>{{ ticket.body }}</p>
+        <form method="post" action="/admin-viasos/soporte/{{ ticket.id }}/">{% csrf_token %}<label>Estado<select name="status"><option value="pending" {% if ticket.status == 'pending' %}selected{% endif %}>Pendiente</option><option value="in_review" {% if ticket.status == 'in_review' %}selected{% endif %}>En revisión</option><option value="resolved" {% if ticket.status == 'resolved' %}selected{% endif %}>Resuelto</option></select></label><label>Respuesta<textarea name="reply">{{ ticket.reply }}</textarea></label><button>Guardar respuesta</button></form></section>{% empty %}<p>No hay solicitudes de soporte.</p>{% endfor %}
+
+    <!-- FICHA PÚBLICA: solo presenta los datos cuyo permiso público está habilitado. -->
