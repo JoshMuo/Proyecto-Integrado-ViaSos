@@ -1,27 +1,27 @@
-"""Mapa de direcciones de la aplicación ViaSOS y su función asociada."""
 from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('', views.home, name='home'),                         # Página de inicio.
-    path('registro/', views.register, name='register'),        # Crear cuenta.
-    path('ingresar/', views.login_view, name='login'),         # Iniciar sesión.
-    path('salir/', views.logout_view, name='logout'),          # Cerrar sesión.
-    path('panel/', views.dashboard, name='dashboard'),         # Panel de usuario.
-    path('perfil/guardar/', views.save_profile, name='save_profile'),
-    path('contactos/agregar/', views.add_contact, name='add_contact'),
-    path('contactos/<int:pk>/eliminar/', views.delete_contact, name='delete_contact'),
-    path('qr/crear/', views.create_qr, name='create_qr'),
-    path('qr/<str:token>/estado/', views.toggle_qr, name='toggle_qr'),
-    path('qr/<str:token>/eliminar/', views.delete_qr, name='delete_qr'),
-    path('qr/<str:token>/imagen/', views.qr_image, name='qr_image'),
-    path('qr/<str:token>/', views.public_profile, name='public_profile'),
-    path('mis-qrs/<str:token>/', views.qr_detail, name='qr_detail'),
-    path('soporte/nuevo/', views.create_ticket, name='create_ticket'),
-    path('admin-viasos/', views.admin_dashboard, name='admin_dashboard'),
-    path('admin-viasos/usuarios/', views.admin_users, name='admin_users'),
-    path('admin-viasos/usuarios/<int:pk>/estado/', views.admin_toggle_user, name='admin_toggle_user'),
-    path('admin-viasos/configuracion/', views.admin_settings, name='admin_settings'),
-    path('admin-viasos/soporte/', views.admin_support, name='admin_support'),
-    path('admin-viasos/soporte/<int:pk>/', views.admin_update_ticket, name='admin_update_ticket'),
+    path("", views.inicio, name="inicio"),
+    path("registro/", views.registrar_cuenta, name="registrar_cuenta"),
+    path("ingresar/", views.iniciar_sesion, name="iniciar_sesion"),
+    path("salir/", views.cerrar_sesion, name="cerrar_sesion"),
+    path("panel/", views.panel_usuario, name="panel_usuario"),
+    path("perfil/guardar/", views.guardar_perfil, name="guardar_perfil"),
+    path("contactos/agregar/", views.agregar_contacto_emergencia, name="agregar_contacto_emergencia"),
+    path("contactos/<int:posicion>/actualizar/", views.actualizar_contacto_emergencia, name="actualizar_contacto_emergencia"),
+    path("contactos/<int:posicion>/eliminar/", views.eliminar_contacto_emergencia, name="eliminar_contacto_emergencia"),
+    path("qr/crear/", views.crear_codigo_qr, name="crear_codigo_qr"),
+    path("qr/<str:token>/estado/", views.cambiar_estado_qr, name="cambiar_estado_qr"),
+    path("qr/suspender-todos/", views.suspender_todos_qr, name="suspender_todos_qr"),
+    path("qr/<str:token>/eliminar/", views.eliminar_codigo_qr, name="eliminar_codigo_qr"),
+    path("qr/<str:token>/", views.ficha_publica_emergencia, name="ficha_publica_emergencia"),
+    path("mis-qrs/<str:token>/", views.detalle_codigo_qr, name="detalle_codigo_qr"),
+    path("qr/<str:token>/imagen/", views.imagen_codigo_qr, name="imagen_codigo_qr"),
+    path("admin-viasos/", views.panel_administrativo, name="panel_administrativo"),
+    path("admin-viasos/usuarios/", views.administrar_usuarios, name="administrar_usuarios"),
+    path("admin-viasos/usuarios/<str:identificador_usuario>/estado/", views.cambiar_estado_usuario, name="cambiar_estado_usuario"),
+    path("admin-viasos/soporte/", views.gestionar_soporte, name="gestionar_soporte"),
+    path("admin-viasos/soporte/<str:identificador_solicitud>/", views.actualizar_solicitud_soporte, name="actualizar_solicitud_soporte"),
+    path("soporte/nuevo/", views.crear_solicitud_soporte, name="crear_solicitud_soporte"),
 ]

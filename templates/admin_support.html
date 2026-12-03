@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Soporte | Administración ViaSOS{% endblock %}{% block content %}
+<div class="admin-shell"><aside class="sidebar">
+<a class="sidebar-brand" href="{% url 'panel_administrativo' %}"><span class="brand-mark">♡</span>ViaSOS</a>
+<a class="side-link" href="{% url 'panel_administrativo' %}"><span>▦</span>Resumen</a>
+<a class="side-link" href="{% url 'administrar_usuarios' %}"><span>♙</span>Usuarios</a>
+<a class="side-link active" href="{% url 'gestionar_soporte' %}"><span>▤</span>Soporte</a>
+<form method="post" action="{% url 'cerrar_sesion' %}" class="side-logout-form">{% csrf_token %}<button class="side-logout" type="submit">↪ Cerrar sesión</button></form></aside>
+<div class="admin-main"><div class="dashboard-top"><span>Administración / Soporte</span><span>{{ user.correo_electronico }}</span></div>
+<h1>Solicitudes de soporte</h1><p class="muted">Revisa los mensajes y responde al usuario. La respuesta genera una notificación dentro de ViaSOS.</p>
+{% for ticket in tickets %}<section class="card-ui ticket-card"><div class="ticket-heading"><div><h2>{{ ticket.asunto }}</h2><small>{{ ticket.owner.nombre }} {{ ticket.owner.apellido }} · {{ ticket.owner.correo_electronico }}</small></div><span class="status-pill {% if ticket.estado == 'resuelto' %}is-active{% else %}is-suspended{% endif %}">{{ ticket.estado }}</span></div><p>{{ ticket.mensaje }}</p>
+<form method="post" action="{% url 'actualizar_solicitud_soporte' ticket.id %}">{% csrf_token %}<label>Estado<select name="estado"><option value="pendiente" {% if ticket.estado == 'pendiente' %}selected{% endif %}>Pendiente</option><option value="en_revision" {% if ticket.estado == 'en_revision' %}selected{% endif %}>En revisión</option><option value="resuelto" {% if ticket.estado == 'resuelto' %}selected{% endif %}>Resuelto</option></select></label><label>Respuesta<textarea name="respuesta" maxlength="2000" aria-describedby="reply-help" placeholder="Escribe una respuesta para el usuario">{{ ticket.respuesta }}</textarea><small id="reply-help">Máximo 2.000 caracteres.</small></label><button class="button button-red">Guardar respuesta</button></form></section>{% empty %}<section class="card-ui">No hay solicitudes de soporte.</section>{% endfor %}
+</div></div>{% endblock %}
