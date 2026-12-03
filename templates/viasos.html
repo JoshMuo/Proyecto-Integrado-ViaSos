@@ -6,6 +6,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="ViaSOS: Tu ficha de auxilio digital con código QR personalizado para compartir información médica vital y contactos de emergencia.">
+    <meta property="og:title" content="{% if section == 'public_profile' %}Ficha de emergencia | ViaSOS{% else %}ViaSOS | Ficha de auxilio digital{% endif %}">
+    <meta property="og:description" content="{% if section == 'public_profile' %}Consulta la información de emergencia autorizada por el titular de esta ficha ViaSOS.{% else %}Crea una ficha de emergencia y comparte los datos que autorizas mediante un código QR.{% endif %}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta name="twitter:card" content="summary">
     <meta name="keywords" content="ViaSOS, ficha de emergencia, código QR médico, auxilio digital, contactos de emergencia, seguridad">
     <meta name="author" content="ViaSOS">
     <title>{% if section == 'home' %}ViaSOS | Ficha de auxilio digital{% elif section == 'register' %}Registro | ViaSOS{% elif section == 'login' %}Iniciar sesión | ViaSOS{% else %}ViaSOS{% endif %}</title>
