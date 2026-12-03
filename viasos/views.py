@@ -4,6 +4,7 @@ import qrcode
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -66,6 +67,7 @@ def logout_view(request): logout(request); return redirect('home')
 # PANEL: carga exclusivamente los datos pertenecientes al usuario conectado.
 # PANEL: carga exclusivamente los datos pertenecientes al usuario conectado.
 # PANEL: carga los registros que pertenecen al usuario conectado.
+@login_required
 def dashboard(request):
  u=me(request)
  if not u:return redirect('login')
@@ -75,6 +77,7 @@ def dashboard(request):
 # PERFIL: guarda los datos médicos/personales y sus permisos de publicación.
 # PERFIL: guarda los datos personales y sus permisos de publicación.
 # PERFIL: guarda datos personales y permisos para mostrarlos en la ficha QR.
+@login_required
 def save_profile(request):
  u=me(request)
  if not u:return redirect('login')
@@ -86,6 +89,7 @@ def save_profile(request):
 # CONTACTOS: agrega un contacto privado respetando el máximo de tres.
 # CONTACTOS: agrega un contacto privado respetando el máximo de tres.
 # CONTACTOS: agrega un contacto privado con límite de tres.
+@login_required
 def add_contact(request):
  u=me(request)
  if not u:return redirect('login')
@@ -103,6 +107,7 @@ def add_contact(request):
 # CONTACTOS: elimina un contacto del propietario y reordena posiciones.
 # CONTACTOS: elimina un contacto del propietario y reordena posiciones.
 # CONTACTOS: elimina un contacto y vuelve a ordenar los restantes.
+@login_required
 def delete_contact(request,pk):
  u=me(request); c=get_object_or_404(Contacto,pk=pk,user=u); c.delete()
  for i,x in enumerate(Contacto.objects.filter(user=u).order_by('id'),1): x.position=i; x.save()
@@ -111,6 +116,7 @@ def delete_contact(request,pk):
 # QR: genera un token aleatorio y crea un código para el usuario conectado.
 # QR: genera un token aleatorio y crea un código para el usuario conectado.
 # QR: genera un token aleatorio y crea el código del usuario.
+@login_required
 def create_qr(request):
  u=me(request)
  if not u:return redirect('login')
@@ -123,12 +129,14 @@ def create_qr(request):
 # QR: alterna el estado activo/suspendido del código del propietario.
 # QR: alterna el estado activo/suspendido del código del propietario.
 # QR: cambia entre activo y suspendido.
+@login_required
 def toggle_qr(request,token):
  u=me(request); q=get_object_or_404(CodigoQR,user=u,token=token); q.active=not q.active; q.save(); return redirect('/panel/#qrs')
 @require_POST
 # QR: elimina el código QR que pertenece al usuario conectado.
 # QR: elimina el código QR que pertenece al usuario conectado.
 # QR: elimina el código perteneciente al usuario conectado.
+@login_required
 def delete_qr(request,token):
  u=me(request); get_object_or_404(CodigoQR,user=u,token=token).delete(); return redirect('/panel/#qrs')
 # QR: construye la dirección pública que se codifica dentro de la imagen.
@@ -138,6 +146,7 @@ def qr_target(request,token): return request.build_absolute_uri(f'/qr/{token}/')
 # QR: genera la imagen PNG descargable a partir de la dirección pública.
 # QR: genera la imagen PNG descargable a partir de la dirección pública.
 # QR: genera y devuelve el archivo PNG del código.
+@login_required
 def qr_image(request,token):
  u=me(request); q=get_object_or_404(CodigoQR,user=u,token=token); img=qrcode.make(qr_target(request,token)); b=io.BytesIO(); img.save(b,format='PNG'); r=HttpResponse(b.getvalue(),content_type='image/png'); r['Content-Disposition']=f'attachment; filename="viasos_{token}.png"'; return r
 # FICHA PÚBLICA: muestra solo campos autorizados y QR activo.
@@ -149,6 +158,7 @@ def public_profile(request,token):
 # SOPORTE: registra una solicitud y genera una notificación para el usuario.
 # SOPORTE: registra una solicitud y genera una notificación para el usuario.
 # SOPORTE: crea la solicitud y una notificación para el usuario.
+@login_required
 def create_ticket(request):
  u=me(request)
  if not u:return redirect('login')
@@ -160,9 +170,12 @@ def create_ticket(request):
 def admin_required(request):
  u = me(request)
  return bool(u and hasattr(u, 'viasos') and u.viasos.role == 'admin')
+def is_viasos_admin(user):
+ return user.is_active and Perfil.objects.filter(user=user,role='admin').exists()
 # ADMIN VIA SOS: presenta usuarios y solicitudes de soporte.
 # ADMIN VIA SOS: presenta usuarios y solicitudes de soporte.
 # ADMIN VIA SOS: presenta usuarios y solicitudes recibidas.
+@user_passes_test(is_viasos_admin, login_url='login')
 def admin_dashboard(request):
  if not admin_required(request):return redirect('login')
  return page(request, 'admin', {'users':User.objects.filter(viasos__role='user'),'tickets':Soporte.objects.select_related('user').order_by('-created_at')})
@@ -174,12 +187,14 @@ def admin_users(request): return admin_dashboard(request)
 # ADMIN USUARIOS: activa/suspende una cuenta y sus códigos QR.
 # ADMIN USUARIOS: activa/suspende una cuenta y sus códigos QR.
 # ADMIN USUARIOS: suspende/reactiva una cuenta y sus códigos QR.
+@user_passes_test(is_viasos_admin, login_url='login')
 def admin_toggle_user(request,pk):
  if not admin_required(request):return redirect('login')
  u=get_object_or_404(User,pk=pk); u.is_active=not u.is_active; u.save(); CodigoQR.objects.filter(user=u).update(active=u.is_active); return redirect('admin_dashboard')
 # ADMIN CONFIGURACIÓN: consulta y guarda el modo de demostración de WhatsApp.
 # ADMIN CONFIGURACIÓN: consulta y guarda el modo de demostración de WhatsApp.
 # ADMIN CONFIGURACIÓN: lee y guarda el modo de contacto configurado.
+@user_passes_test(is_viasos_admin, login_url='login')
 def admin_settings(request):
  if not admin_required(request): return redirect('login')
  setting, _ = Configuracion.objects.get_or_create(key='whatsapp_mode', defaults={'value':'simulation'})
@@ -195,6 +210,7 @@ def admin_settings(request):
 # ADMIN SOPORTE: lista solicitudes para su revisión.
 # ADMIN SOPORTE: lista solicitudes para su revisión.
 # ADMIN SOPORTE: lista solicitudes para revisión.
+@user_passes_test(is_viasos_admin, login_url='login')
 def admin_support(request):
  if not admin_required(request): return redirect('login')
  return page(request, 'support', {'tickets': Soporte.objects.select_related('user').order_by('-created_at')})
@@ -202,6 +218,7 @@ def admin_support(request):
 # ADMIN SOPORTE: guarda estado/respuesta y notifica al usuario.
 # ADMIN SOPORTE: guarda estado/respuesta y notifica al usuario.
 # ADMIN SOPORTE: actualiza el ticket y notifica al usuario si hay respuesta.
+@user_passes_test(is_viasos_admin, login_url='login')
 def admin_update_ticket(request,pk):
  if not admin_required(request):return redirect('login')
  t=get_object_or_404(Soporte,pk=pk)
@@ -215,6 +232,7 @@ def admin_update_ticket(request,pk):
 # DETALLE QR: muestra la imagen del código al propietario autenticado.
 # DETALLE QR: muestra la imagen del código al propietario autenticado.
 # DETALLE QR: muestra al propietario el QR seleccionado.
+@login_required
 def qr_detail(request,token):
  u=me(request)
  if not u:return redirect('login')
