@@ -49,8 +49,17 @@ TEMPLATES = [{
 }]
 WSGI_APPLICATION = 'config.wsgi.application'  # Punto de entrada para servidores WSGI.
 
-# Única base de datos: SQLite, archivo local db.sqlite3 en la carpeta raíz.
-DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}}
+# SQLite puede guardarse en una ruta persistente definida por el hosting.
+SQLITE_PATH = Path(os.getenv('VIASOS_SQLITE_PATH', BASE_DIR / 'db.sqlite3')).expanduser()
+if not SQLITE_PATH.is_absolute():
+    SQLITE_PATH = BASE_DIR / SQLITE_PATH
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': SQLITE_PATH,
+        'OPTIONS': {'timeout': 20},
+    }
+}
 
 # Idioma, zona horaria y formato de claves primarias.
 AUTH_PASSWORD_VALIDATORS = []  # Sin validadores adicionales en esta versión de demostración.
