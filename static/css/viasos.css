@@ -297,6 +297,9 @@ button.danger:hover { background: #333; }
   margin: 0;
   color: #4a4a4a;
 }
+.logout-form { margin: 0; }
+.logout-form button { padding: 0; color: inherit; background: transparent; }
+.logout-form button:hover { color: var(--color-link); background: transparent; }
 
 /* ADAPTACIÓN MÓVIL: apila el menú cuando la pantalla es estrecha. */
 .mobile-menu-toggle {

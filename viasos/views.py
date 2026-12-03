@@ -51,6 +51,7 @@ def login_view(request):
 # CIERRE DE SESIÓN: elimina la sesión autenticada y vuelve al inicio.
 # CIERRE DE SESIÓN: elimina la sesión autenticada y vuelve al inicio.
 # CIERRE DE SESIÓN: elimina la sesión autenticada.
+@require_POST
 def logout_view(request): logout(request); return redirect('home')
 # PANEL: carga exclusivamente los datos pertenecientes al usuario conectado.
 # PANEL: carga exclusivamente los datos pertenecientes al usuario conectado.

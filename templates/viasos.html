@@ -25,7 +25,7 @@
         <a class="nav-section-link" href="/#como-funciona">Cómo funciona</a>
         <a class="nav-section-link" href="/#beneficios">Beneficios</a>
         <a class="nav-section-link" href="/#preguntas">Preguntas frecuentes</a>
-    {% if request.user.is_authenticated %}<a href="/panel/">Mi panel</a>{% if request.user.is_superuser %}<a href="/admin/">Admin Django</a>{% endif %}<a href="/salir/">Cerrar sesión</a>
+    {% if request.user.is_authenticated %}<a href="/panel/">Mi panel</a>{% if request.user.is_superuser %}<a href="/admin/">Admin Django</a>{% endif %}<form class="logout-form" method="post" action="/salir/">{% csrf_token %}<button type="submit">Cerrar sesión</button></form>
         {% else %}<a class="nav-outline" href="/registro/">Registrarse</a><a class="nav-solid" href="/ingresar/">Iniciar sesión</a>
     {% endif %}
     </nav>
