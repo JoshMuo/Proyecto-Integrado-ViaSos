@@ -4,10 +4,19 @@ import os
 
 # Rutas físicas del proyecto y clave de firma de sesiones/formularios.
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'viasos-local-development-key-change-before-sharing')
-DEBUG = True  # Activado para desarrollo local; desactivar al publicar en producción.
-ALLOWED_HOSTS = ['*']  # Permite pruebas desde otros equipos de la misma red local.
+DEBUG = os.getenv('DJANGO_DEBUG', 'true').strip().lower() in {'1','true','yes','on'}
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or ('viasos-local-development-key-change-before-sharing' if DEBUG else '')
+if not SECRET_KEY:
+    raise RuntimeError('Configura DJANGO_SECRET_KEY antes de iniciar ViaSOS en producción.')
+if DEBUG:
+    ALLOWED_HOSTS = [host.strip() for host in os.getenv('DJANGO_ALLOWED_HOSTS', '*').split(',') if host.strip()]
+else:
+    ALLOWED_HOSTS = [host.strip() for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if host.strip()]
+    if not ALLOWED_HOSTS:
+        raise RuntimeError('Configura DJANGO_ALLOWED_HOSTS con los dominios permitidos en producción.')
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if origin.strip()]
 VIASOS_PUBLIC_URL = os.getenv('VIASOS_PUBLIC_URL', '').rstrip('/')
+ALLOW_DEMO_DATA = os.getenv('VIASOS_ALLOW_DEMO_DATA', 'false').strip().lower() in {'1','true','yes','on'}
 
 # Aplicaciones integradas de Django más la aplicación ViaSOS.
 INSTALLED_APPS = [
