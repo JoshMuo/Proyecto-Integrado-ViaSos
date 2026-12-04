@@ -10,4 +10,8 @@ class UsuarioEstres(HttpUser):
     @task(1)
     def cargar_ingresar(self):
         self.client.get("/ingresar/")
+
+ #PRUEBA DE RENDIMIENTO PARA LA PAGINA DE REGISTRO
+
+
  
