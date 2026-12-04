@@ -23,7 +23,7 @@ El iniciador utiliza directamente `.venv\Scripts\python.exe`, comprueba MongoDB,
 ## Acceso
 
 - En el PC: `http://127.0.0.1:8000/`
-- Para probar desde un teléfono conectado a la misma Wi-Fi, configura `LOCAL_BASE_URL` en `.env` con la IPv4 del PC y abre `http://IP-DEL-PC:8000/`.
+- Para probar desde un teléfono conectado a la misma red Wi-Fi, configura `LOCAL_BASE_URL` en `.env` con la IPv4 del PC y abre `http://IP-DEL-PC:8000/`.
 - Permite Python en el Firewall de Windows para redes privadas si el sistema lo solicita.
 - Mantén la ventana del servidor abierta. Para detener Django pulsa `Ctrl+C`. MongoDB permanece ejecutándose como servicio y los datos no se borran.
 
@@ -142,6 +142,3 @@ La ficha pública utiliza el protocolo nativo `sms:` del dispositivo que escanea
 
 La aplicación no utiliza API ni servicios externos para preparar el SMS. La apertura de la aplicación de mensajes no tiene costo de plataforma; el envío efectivo del SMS puede tener cargos según el plan del operador móvil.
 
-## Retiro del módulo de configuración del sistema
-
-Se eliminó el módulo administrativo de configuración de modalidad de contacto y ya no se crea ni consulta la colección MongoDB `configuracion`. El script de migración elimina las colecciones heredadas `configuracion` y `settings`, que pertenecían exclusivamente a esa preferencia retirada.
