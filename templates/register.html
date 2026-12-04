@@ -14,5 +14,5 @@
 <option value="¿de qué ciudad eres?" {% if form_data.pregunta_secreta == "¿En qué ciudad naciste?" %}selected{% endif %}>¿En qué ciudad naciste?</option>
 <option value="¿Cuál es el nombre de tu primera escuela?" {% if form_data.pregunta_secreta == "¿Cuál es el nombre de tu primera escuela?" %}selected{% endif %}>¿Cuál es el nombre de tu primera escuela?</option>
 </select></label>
-<label>Respuesta secreta<input name="respuesta_secreta" maxlength="100" autocomplete="off" required></label>
+<label>Respuesta<input name="respuesta_secreta" maxlength="100" autocomplete="off" required></label>
 <label class="check"><input type="checkbox" name="acepta_terminos" required> Acepto los términos y la política de privacidad.</label><button class="button button-red">Crear cuenta</button></form></div>{% endblock %}
