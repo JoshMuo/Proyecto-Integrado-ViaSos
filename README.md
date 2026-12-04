@@ -10,7 +10,7 @@ ViaSOS es una ficha digital de emergencia accesible mediante códigos QR. Esta d
 - Internet durante la instalación inicial para descargar dependencias.
 - VS Code es recomendado, no obligatorio.
 
-## Instalación
+## Instalación y ejecucion de WEB de forma local
 
 1. Descomprime `VIASOS_LOCAL` y abre esa carpeta en VS Code.
 2. Comprueba que MongoDB Community Server esté en estado `Running`.
