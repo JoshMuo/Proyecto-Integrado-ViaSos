@@ -8,7 +8,7 @@
     <h1>{{ qr.nombre }}</h1>
     <p class="qr-detail-description">{{ qr.descripcion|default:"Código QR de emergencia ViaSOS" }}</p>
     <div class="qr-large-frame">
-      <img src="/qr/{{ qr.token }}/imagen/" alt="Código QR ViaSOS del usuario {{ qr.nombre }}">
+      <img src="/qr/{{ qr.token }}/imagen/" alt="Código QR ViaSOS de {{ qr.nombre }}">
     </div>
     <span class="status-pill {% if qr.estado == 'activo' %}is-active{% else %}is-suspended{% endif %}">
       {% if qr.estado == "activo" %}Activo{% else %}Suspendido{% endif %}

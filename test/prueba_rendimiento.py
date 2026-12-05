@@ -43,5 +43,3 @@ try:
 
 finally:
     driver.quit()
-
-
