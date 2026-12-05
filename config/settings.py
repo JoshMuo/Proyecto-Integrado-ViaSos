@@ -1,56 +1,97 @@
-"""Configuración central de Django para ejecución local de ViaSOS."""
-from pathlib import Path
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 
-# Rutas físicas del proyecto y clave de firma de sesiones/formularios.
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'viasos-local-development-key-change-before-sharing')
-DEBUG = True  # Activado para desarrollo local; desactivar al publicar en producción.
-ALLOWED_HOSTS = ['*']  # Permite pruebas desde otros equipos de la misma red local.
+load_dotenv(BASE_DIR / ".env")
 
-# Aplicaciones integradas de Django más la aplicación ViaSOS.
+DEBUG = os.getenv("DEBUG", "True").strip().lower() in ("1", "true", "yes", "on")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "").strip()
+DEFAULT_DEV_KEY = "viasos-local-development-key-change-before-sharing"
+if DEBUG:
+    SECRET_KEY = SECRET_KEY or DEFAULT_DEV_KEY
+else:
+    if not SECRET_KEY or SECRET_KEY == DEFAULT_DEV_KEY or SECRET_KEY.startswith("REEMPLAZAR"):
+        raise RuntimeError("En producción debes configurar una DJANGO_SECRET_KEY privada y aleatoria.")
+    if SECRET_KEY == DEFAULT_DEV_KEY:
+        raise RuntimeError("No se permite la clave de desarrollo en producción.")
+
+if DEBUG:
+    ALLOWED_HOSTS = [h.strip() for h in os.getenv(
+        "DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost,0.0.0.0"
+    ).split(",") if h.strip()]
+    if "*" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append("*")  # Solo para pruebas LAN locales.
+else:
+    ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",") if h.strip()]
+    if not ALLOWED_HOSTS:
+        raise RuntimeError("Configura DJANGO_ALLOWED_HOSTS con los dominios permitidos en producción.")
+
+CSRF_TRUSTED_ORIGINS = [x.strip() for x in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if x.strip()]
+
 INSTALLED_APPS = [
-    'django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes',
-    'django.contrib.sessions', 'django.contrib.messages', 'django.contrib.staticfiles',
-    'viasos',
+    "django.contrib.staticfiles",
+    "django.contrib.messages",
+    "django.contrib.sessions",
+    "viasos",
 ]
-
-# Componentes que procesan peticiones, sesiones, seguridad y mensajes.
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
-ROOT_URLCONF = 'config.urls'  # Archivo que distribuye las direcciones web.
-
-# Motor de plantillas: se utiliza un único HTML ubicado en /templates.
+ROOT_URLCONF = "config.urls"
 TEMPLATES = [{
-    'BACKEND': 'django.template.backends.django.DjangoTemplates',
-    'DIRS': [BASE_DIR / 'templates'],
-    'APP_DIRS': True,
-    'OPTIONS': {'context_processors': [
-        'django.template.context_processors.request',
-        'django.contrib.auth.context_processors.auth',
-        'django.contrib.messages.context_processors.messages',
+    "BACKEND": "django.template.backends.django.DjangoTemplates",
+    "DIRS": [BASE_DIR / "templates"],
+    "APP_DIRS": True,
+    "OPTIONS": {"context_processors": [
+        "django.template.context_processors.request",
+        "django.contrib.messages.context_processors.messages",
     ]},
 }]
-WSGI_APPLICATION = 'config.wsgi.application'  # Punto de entrada para servidores WSGI.
+WSGI_APPLICATION = "config.wsgi.application"
 
-# Única base de datos: SQLite, archivo local db.sqlite3 en la carpeta raíz.
-DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}}
+# Sesiones del lado del servidor: permite invalidarlas al cerrar sesión.
+# Solo se guarda el identificador de usuario; nunca datos médicos.
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+    }
+}
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_AGE = 60 * 30
+SESSION_SAVE_EVERY_REQUEST = True
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = False
 
-# Idioma, zona horaria y formato de claves primarias.
-AUTH_PASSWORD_VALIDATORS = []  # Sin validadores adicionales en esta versión de demostración.
-LANGUAGE_CODE = 'es-cl'
-TIME_ZONE = 'America/Santiago'
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
+else:
+    SESSION_COOKIE_SECURE = False
+    CSRF_COOKIE_SECURE = False
+
+LANGUAGE_CODE = "es-cl"
+TIME_ZONE = "America/Santiago"
 USE_I18N = True
 USE_TZ = True
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Archivos estáticos, como la hoja CSS sencilla.
-STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
-LOGIN_URL = '/ingresar/'
+X_FRAME_OPTIONS = "DENY"

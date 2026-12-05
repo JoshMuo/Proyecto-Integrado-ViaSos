@@ -1,0 +1,5 @@
+IMAGENES DE VIASOS
+
+La portada usa static/IMG/PORTADA.svg como ilustracion local inicial.
+Si deseas reemplazarla por una imagen propia, guarda la imagen como PORTADA.jpg o PORTADA.png en esta carpeta y actualiza la referencia en templates/home.html.
+Mantén el diseño de referencia: ilustración moderna de teléfono con QR, fondo claro y acentos rojos.

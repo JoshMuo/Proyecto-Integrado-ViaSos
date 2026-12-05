@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Usuarios | Administración ViaSOS{% endblock %}{% block content %}
+<div class="admin-shell"><aside class="sidebar">
+<a class="sidebar-brand" href="{% url 'panel_administrativo' %}"><span class="brand-mark">♡</span>ViaSOS</a>
+<a class="side-link" href="{% url 'panel_administrativo' %}"><span>▦</span>Resumen</a>
+<a class="side-link active" href="{% url 'administrar_usuarios' %}"><span>♙</span>Usuarios</a>
+<a class="side-link" href="{% url 'gestionar_soporte' %}"><span>▤</span>Soporte</a>
+<form method="post" action="{% url 'cerrar_sesion' %}" class="side-logout-form">{% csrf_token %}<button class="side-logout" type="submit">↪ Cerrar sesión</button></form></aside>
+<div class="admin-main"><div class="dashboard-top"><span>Administración / Usuarios</span><span>{{ user.correo_electronico }}</span></div>
+<h1>Gestión de usuarios</h1><p class="muted">Consulta cuentas y administra su estado. Los datos médicos y contactos privados no se muestran aquí.</p>
+<form method="get" class="admin-filter"><input name="q" value="{{ search }}" placeholder="Buscar por nombre, apellido o correo"><select name="estado"><option value="">Todos los estados</option><option value="activo" {% if selected_status == 'activo' %}selected{% endif %}>Activos</option><option value="suspendido" {% if selected_status == 'suspendido' %}selected{% endif %}>Suspendidos</option></select><button class="button button-red">Buscar</button></form>
+<section class="card-ui"><div class="table-scroll"><table class="admin-table"><thead><tr><th>Usuario</th><th>Correo</th><th>Estado</th><th>QR</th><th>Acción</th></tr></thead><tbody>
+{% for item in users %}<tr><td>{{ item.nombre }} {{ item.apellido }}</td><td>{{ item.correo_electronico }}</td><td><span class="status-pill {% if item.estado == 'activo' %}is-active{% else %}is-suspended{% endif %}">{{ item.estado }}</span></td><td>{{ item.qr_count }}</td><td><form method="post" action="{% url 'cambiar_estado_usuario' item.id %}">{% csrf_token %}<button class="button {% if item.estado == 'activo' %}button-danger-soft{% else %}button-red{% endif %}">{% if item.estado == 'activo' %}Suspender{% else %}Reactivar{% endif %}</button></form></td></tr>{% empty %}<tr><td colspan="5">No se encontraron usuarios.</td></tr>{% endfor %}
+</tbody></table></div></section></div></div>{% endblock %}

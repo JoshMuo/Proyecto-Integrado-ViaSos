@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Administración | ViaSOS{% endblock %}{% block content %}
+<div class="admin-shell">
+<aside class="sidebar">
+  <a class="sidebar-brand" href="{% url 'panel_administrativo' %}"><span class="brand-mark">♡</span>ViaSOS</a>
+  <a class="side-link active" href="{% url 'panel_administrativo' %}"><span>▦</span>Resumen</a>
+  <a class="side-link" href="{% url 'administrar_usuarios' %}"><span>♙</span>Usuarios</a>
+  <a class="side-link" href="{% url 'gestionar_soporte' %}"><span>▤</span>Soporte</a>
+  <form method="post" action="{% url 'cerrar_sesion' %}" class="side-logout-form">{% csrf_token %}<button class="side-logout" type="submit">↪ Cerrar sesión</button></form>
+</aside>
+<div class="admin-main">
+  <div class="dashboard-top"><span>Administración de ViaSOS</span><span>{{ user.correo_electronico }}</span></div>
+  <h1>Panel de administración</h1><p class="muted">Resumen general de la plataforma.</p>
+  <div class="admin-stats">{% for label,value in stats %}<article class="card-ui"><span>{{ label }}</span><strong>{{ value }}</strong></article>{% endfor %}</div>
+  <section class="card-ui"><div class="panel-heading"><h2>Usuarios recientes</h2><a class="text-button" href="{% url 'administrar_usuarios' %}">Ver todos</a></div>
+    {% for u in recent_users %}<p class="user-row"><b>{{ u.nombre }} {{ u.apellido }}</b> · {{ u.correo_electronico }} · <span class="status-text">{{ u.estado }}</span></p>{% empty %}<p>No hay usuarios registrados.</p>{% endfor %}
+  </section>
+  <div class="admin-quick-links">
+    <a class="card-ui" href="{% url 'administrar_usuarios' %}"><b>♙ Gestión de usuarios</b><span>Buscar, consultar y suspender cuentas.</span></a>
+    <a class="card-ui" href="{% url 'gestionar_soporte' %}"><b>▤ Soporte</b><span>Revisar y responder solicitudes.</span></a>
+  </div>
+</div></div>{% endblock %}
